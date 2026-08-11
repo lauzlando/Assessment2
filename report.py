@@ -1,6 +1,6 @@
 import json
 from datetime import datetime,timezone
-from weather_corrected import get_weather  
+from weather import get_weather  
 
 def fetch_all_cities(cities):
     """ 
@@ -340,4 +340,5 @@ def generate_report(log_path, output_path):
 
         print(f"Report generated: {output_path}")
 
-generate_report("weather_log.json", "weather_report.html")
+if __name__=="__main__":
+    generate_report("weather_log.json", "weather_report.html")

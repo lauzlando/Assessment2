@@ -1,7 +1,7 @@
 import json
 from datetime import datetime,timezone
 import requests
-from weather_corrected import get_weather
+from weather import get_weather
 
 def fetch_all_cities(cities):
     """ 
