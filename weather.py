@@ -1,4 +1,5 @@
-import requests, json
+import requests
+import json
 
 BASE_URL = "https://api.open-meteo.com/v1/forecast"
 

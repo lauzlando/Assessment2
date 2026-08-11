@@ -241,7 +241,7 @@ if __name__ == "__main__":
 
 #Task 3
 import json
-from datetime import datetime
+from datetime import datetime, UTC
 
 def generate_report(log_path, output_path):
     """
@@ -255,7 +255,7 @@ def generate_report(log_path, output_path):
     cities = sorted({entry["city"] for entry in data})
     timestamps = [entry["fetched_at"] for entry in data]
     date_range = f"{min(timestamps)} -> {max(timestamps)}"
-    report_time = datetime.utcnow().isoformat()
+    report_time = datetime.now(UTC).isoformat()
 
     weather_description = {
         0: "Clear sky",
@@ -340,5 +340,39 @@ def generate_report(log_path, output_path):
 
         print(f"Report generated: {output_path}")
 
-if __name__=="__main__":
-    generate_report("weather_log.json", "weather_report.html")
+#if __name__=="__main__":
+   # generate_report("weather_log.json", "weather_report.html")
+
+#test to check weather = none
+print("\nTesting generate_report with weather=None")
+
+temp_log = "temp_weather_log.json"
+temp_html = "temp_weather_report.html"
+
+bad_log_data = [
+    {
+        "city": "Sydney",
+        "fetched_at":"2026-08-11T01:20:20.172700+00:00",
+        "weather":{"temperature": 22, "windspeed": 10, "weathercode": 1}
+    },
+    {
+        "city": "Melbourne",
+        "fetched_at":"2026-08-11T01:20:20.172700+00:00",
+        "weather": None
+    }
+]
+
+with open(temp_log,"w") as f:
+    json.dump(bad_log_data, f)
+
+try:
+    generate_report(temp_log, temp_html)
+    record(True, "generate_report handles weather=None without crashing")
+except Exception as e:
+    print("Error:", e)
+    record(False, "generate_report handles weather=None without crashing")
+
+if os.path.exists(temp_log):
+    os.remove(temp_log)
+if os.path.exists(temp_html):
+    os.remove(temp_html)
