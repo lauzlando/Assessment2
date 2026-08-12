@@ -36,6 +36,7 @@ def fetch_all_cities(cities):
         weather_data = get_weather(latitude, longitude)
         print("DEBUG:", city_name, weather_data)
 
+        # if there is no information then return none 
         if weather_data is None or "temperature" not in weather_data:
             weather_data = {"temperature": None}
 

@@ -20,7 +20,7 @@ def fetch_all_cities(cities):
     "weather": {....}: Dict returned by get.weather
     """
 
-    results=[]
+    results = []
 
     for city_info in cities:
         city_name = city_info["name"]
@@ -29,10 +29,9 @@ def fetch_all_cities(cities):
 
         #Call the weather API
         weather_data = get_weather(latitude, longitude)
-        print("DEBUG:", city_name, weather_data)
 
         #Create a timestamp in UTC
-        timestamp=datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         result_entry = {
             "city": city_name,
@@ -45,11 +44,9 @@ def fetch_all_cities(cities):
 
     return results
 
-    
-
 def update_log(log_path, new_results):
     """
-    Append new weathe results to a JSON log file.
+    Append new weather results to a JSON log file.
 
     Assumptions:
     - If the file does not exist, create it.
@@ -68,11 +65,11 @@ def update_log(log_path, new_results):
     except (FileNotFoundError, json.JSONDecodeError):
         existing_log = []
     
-    #add new resultss to log
+    #add new results to log
     for entry in new_results:
         existing_log.append(entry)
 
-    #save the updatedlog back to disk
+    #save the updated log back to disk
     with open(log_path,"w") as file:
         json.dump(existing_log,file,indent=2)
 
@@ -104,7 +101,7 @@ def summarise_log(log_path):
         log = []
 
     #if log is empty return empty Stats 
-    if len(log)==0:
+    if len(log) == 0:
         return {
             "total_records": 0,
             "cities_tracked":[],
@@ -171,10 +168,10 @@ def verify_correctness():
         nonlocal tests_passed, tests_failed
         if result:
             print(f"PASSED: {description}")
-            tests_passed +=1
+            tests_passed += 1
         else:
             print(f"FAILED: {description}")
-            tests_failed +=1
+            tests_failed += 1
 
     sample_cities = [
         {"name": "Sydney", "lat": -33.87, "lon": 151.21}
@@ -206,6 +203,94 @@ def verify_correctness():
 
     summary = summarise_log(test_file)
 
+    temp_log = "temp_weather_log.json"
+    temp_html = "temp_weather_report.html"
+
+    bad_log_data = [
+        {
+            "city": "Sydney",
+            "fetched_at":"2026-08-11T01:20:20.172700+00:00",
+            "weather":{"temperature": 22, "windspeed": 10, "weathercode": 1}
+        },
+        {
+            "city": "Melbourne",
+            "fetched_at":"2026-08-11T01:20:20.172700+00:00",
+            "weather": None
+        }
+    ]
+
+    with open(temp_log,"w") as f:
+        json.dump(bad_log_data, f)
+
+    try:
+        generate_report(temp_log, temp_html)
+        record(True, "generate_report handles weather=None without crashing")
+    except Exception as e:
+        print("Error:", e)
+        record(False, "generate_report handles weather=None without crashing")
+
+    if os.path.exists(temp_log):
+        os.remove(temp_log)
+    if os.path.exists(temp_html):
+        os.remove(temp_html)
+    temp_log2 = "temp_weather_log2.json"
+    temp_html2 = "temp_weather_report2.html"
+
+    temp_log3 = "temp_weather_log3.json"
+    temp_html3 = "temp_weather_report3.html"
+
+    missing_fields_log = [
+        {
+            "city": "Adelaide",
+            "fetched_at": "2026-08-11T01:20:20.172700+00:00",
+            "weather": {"windspeed": 12, "weathercode": 2}  # missing temperature
+        },
+        {
+            "city": "Darwin",
+            "fetched_at": "2026-08-11T01:20:20.172700+00:00",
+            "weather": {"temperature": 30, "weathercode": 1}  # missing windspeed
+        }
+    ]
+
+    with open(temp_log3, "w") as f:
+        json.dump(missing_fields_log, f)
+
+    try:
+        generate_report(temp_log3, temp_html3)
+        record(True, "generate_report handles missing temperature/windspeed without crashing")
+    except Exception as e:
+        print("Error:", e)
+        record(False, "generate_report handles missing temperature/windspeed without crashing")
+
+    if os.path.exists(temp_log3):
+        os.remove(temp_log3)
+    if os.path.exists(temp_html3):
+        os.remove(temp_html3)
+
+
+    missing_code_log = [
+        {
+            "city": "Perth",
+            "fetched_at": "2026-08-11T01:20:20.172700+00:00",
+            "weather": {"temperature": 18, "windspeed": 5}  # no weathercode
+        }
+    ]
+
+    with open(temp_log2, "w") as f:
+        json.dump(missing_code_log, f)
+
+    try:
+        generate_report(temp_log2, temp_html2)
+        record(True, "generate_report handles missing weathercode without crashing")
+    except Exception as e:
+        print("Error:", e)
+        record(False, "generate_report handles missing weathercode without crashing")
+
+    if os.path.exists(temp_log2):
+        os.remove(temp_log2)
+    if os.path.exists(temp_html2):
+        os.remove(temp_html2)
+
     record(summary["total_records"] == 2, "summarise_log counts correctly")
     record(summary["cities_tracked"] == ["Sydney"], "summarise_log tracks cities")
     record(summary["latest_fetch"] is not None, "summarise_log finds latest timestamp")
@@ -224,21 +309,6 @@ def verify_correctness():
     print("Failed:", tests_failed)
     print("====================\n")
 
-
-    # Run tests if executed correctly
-if __name__ == "__main__":
-    verify_correctness()
-
-    four_cities = [
-        {"name": "Sydney", "lat": -33.87, "lon": 151.21},
-        {"name": "Melbourne", "lat": -37.81, "lon": 144.96},
-        {"name": "Brisbane", "lat": -27.47, "lon": 153.03},
-        {"name": "Perth", "lat": -31.95, "lon": 115.86}
-    ]
-    
-    results = fetch_all_cities(four_cities)
-    update_log("weather_log.json", results)
-
 #Task 3
 import json
 from datetime import datetime, UTC
@@ -254,6 +324,12 @@ def generate_report(log_path, output_path):
     total_records = len(data)
     cities = sorted({entry["city"] for entry in data})
     timestamps = [entry["fetched_at"] for entry in data]
+
+    if timestamps:
+        date_range = f"{min(timestamps)} -> {max(timestamps)}"
+    else:
+        date_range = "N/A -> N/A"
+        
     date_range = f"{min(timestamps)} -> {max(timestamps)}"
     report_time = datetime.now(UTC).isoformat()
 
@@ -294,7 +370,7 @@ def generate_report(log_path, output_path):
 </head>
 <body>
 
-<h1>Weather Report - Generated {report_time}</h1>
+<h1>Weather Report - Report Generated {report_time}</h1>
 
 <h2> Summary</h2>
 <p><strong>Total records:</strong> {total_records}</p>
@@ -308,15 +384,15 @@ def generate_report(log_path, output_path):
         <th>Timestamp</th>
         <th>Temperature (°C)</th>
         <th>Windspeed (km/h)</th>
-        <th>Description</th>
+        <th>Weathercode Description</th>
     <tr>
 """
     
     #Add each log entry as a table row 
     for entry in data:
-        weather = entry.get("weather", None)
+        weather = entry.get("weather") or {}
         #read weather code from inside the "weather" dictionary
-        code = weather.get("weathercode", None)
+        code = weather.get("weathercode")
         desc = weather_description.get(code, "N/A")
 
         html += f"""
@@ -326,7 +402,7 @@ def generate_report(log_path, output_path):
         <td>{weather.get('temperature', 'N/A')}</td>
         <td>{weather.get('windspeed', 'N/A')}</td>
         <td>{desc}</td>
-    <tr>
+    </tr>
 """
 
     html += """
@@ -338,41 +414,17 @@ def generate_report(log_path, output_path):
     with open(output_path, "w") as f:
         f.write(html)
 
-        print(f"Report generated: {output_path}")
+    # Run tests if executed correctly
+if __name__ == "__main__":
+    verify_correctness()
 
-#if __name__=="__main__":
-   # generate_report("weather_log.json", "weather_report.html")
-
-#test to check weather = none
-print("\nTesting generate_report with weather=None")
-
-temp_log = "temp_weather_log.json"
-temp_html = "temp_weather_report.html"
-
-bad_log_data = [
-    {
-        "city": "Sydney",
-        "fetched_at":"2026-08-11T01:20:20.172700+00:00",
-        "weather":{"temperature": 22, "windspeed": 10, "weathercode": 1}
-    },
-    {
-        "city": "Melbourne",
-        "fetched_at":"2026-08-11T01:20:20.172700+00:00",
-        "weather": None
-    }
-]
-
-with open(temp_log,"w") as f:
-    json.dump(bad_log_data, f)
-
-try:
-    generate_report(temp_log, temp_html)
-    record(True, "generate_report handles weather=None without crashing")
-except Exception as e:
-    print("Error:", e)
-    record(False, "generate_report handles weather=None without crashing")
-
-if os.path.exists(temp_log):
-    os.remove(temp_log)
-if os.path.exists(temp_html):
-    os.remove(temp_html)
+    four_cities = [
+        {"name": "Sydney", "lat": -33.87, "lon": 151.21},
+        {"name": "Melbourne", "lat": -37.81, "lon": 144.96},
+        {"name": "Brisbane", "lat": -27.47, "lon": 153.03},
+        {"name": "Perth", "lat": -31.95, "lon": 115.86}
+    ]
+    
+    results = fetch_all_cities(four_cities)
+    update_log("weather_log.json", results)
+    generate_report("weather_log.json", "weather_report.html")

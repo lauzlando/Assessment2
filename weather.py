@@ -1,5 +1,4 @@
-import requests
-import json
+import requests, json
 
 BASE_URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -48,11 +47,10 @@ def save_to_file(city, data, filename):
     """    
     record = {
         "city": city,
-        "data": data 
+        "data": data
     }
     with open(filename, "w") as f:
         json.dump(record, f, indent=2)
 
 result = get_weather(-33.87, 151.21)  # Sydney
 save_to_file('Sydney', result, "weather_output.json")
-print("Done.")
