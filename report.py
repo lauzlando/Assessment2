@@ -1,6 +1,7 @@
 import json
 from datetime import datetime,timezone
 from weather import get_weather  
+import os
 
 def fetch_all_cities(cities):
     """ 
@@ -144,7 +145,108 @@ def summarise_log(log_path):
         "latest_fetch": latest_fetch,
         "avg_temperature": avg_temperature
     }
-import os
+
+def generate_report(log_path, output_path):
+    """
+    Generates a HTML weather report from the task 2 log file
+    """
+
+    with open(log_path, "r") as f:
+        data=json.load(f)
+
+    total_records = len(data)
+    cities = sorted({entry["city"] for entry in data})
+    timestamps = [entry["fetched_at"] for entry in data]
+
+    if timestamps:
+        date_range = f"{min(timestamps)} -> {max(timestamps)}"
+    else:
+        date_range = "N/A -> N/A"
+        
+    date_range = f"{min(timestamps)} -> {max(timestamps)}"
+    report_time = datetime.now(UTC).isoformat()
+
+    weather_description = {
+        0: "Clear sky",
+        1: "Mainly clear",
+        2: "Partly cloudy",
+        3: "Overcast",
+        45: "Fog",
+        48: "Depositing rime fog",
+        51: "Light drizzle",
+        53: "Moderate drizzle",
+        55: "Dense drizzle",
+        61: "Slight rain",
+        63: "Moderate rain",
+        65: "Heavy rain",
+        80: "Rain showers (slight)",
+        81: "Rain showers (moderate)",
+        82: "Rain showers (violent)",
+        95: "Thunderstorm",
+        96: "Thunderstorm with slight hail",
+        99: "Thunderstorm with heavy hail"
+    }
+
+    #Build HTML
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Report</title>
+<style>
+    body {{ font-family: Arial;}}
+    table {{border-collapse: collapse; width: 100%;}}
+    th, td {{border: 1px solid #ccc; padding: 8px;}}
+    th {{ background-color: #eee;}}
+</style>
+</head>
+<body>
+
+<h1>Weather Report - Report Generated {report_time}</h1>
+
+<h2> Summary</h2>
+<p><strong>Total records:</strong> {total_records}</p>
+<p><strong>Cities tracked:</strong> {",".join(cities)}</p>
+<p><strong>Date range:</strong> {date_range}</p>
+
+<h2>Log Entries</h2>
+<table>
+    <tr>
+        <th>City</th>
+        <th>Timestamp</th>
+        <th>Temperature (°C)</th>
+        <th>Windspeed (km/h)</th>
+        <th>Weathercode Description</th>
+    <tr>
+"""
+    
+    #Add each log entry as a table row 
+    for entry in data:
+        weather = entry.get("weather") or {}
+        #read weather code from inside the "weather" dictionary
+        code = weather.get("weathercode")
+        desc = weather_description.get(code, "N/A")
+
+        html += f"""
+    <tr>
+        <td>{entry['city']}</td>
+        <td>{entry['fetched_at']}</td>
+        <td>{weather.get('temperature', 'N/A')}</td>
+        <td>{weather.get('windspeed', 'N/A')}</td>
+        <td>{desc}</td>
+    </tr>
+"""
+
+    html += """
+</table>
+</body>
+</html>
+"""
+
+    with open(output_path, "w") as f:
+        f.write(html)
+
 
 if os.path.exists("test_weather_log.json"):
     os.remove("test_weather_log.json")
@@ -313,106 +415,6 @@ def verify_correctness():
 import json
 from datetime import datetime, UTC
 
-def generate_report(log_path, output_path):
-    """
-    Generates a HTML weather report from the task 2 log file
-    """
-
-    with open(log_path, "r") as f:
-        data=json.load(f)
-
-    total_records = len(data)
-    cities = sorted({entry["city"] for entry in data})
-    timestamps = [entry["fetched_at"] for entry in data]
-
-    if timestamps:
-        date_range = f"{min(timestamps)} -> {max(timestamps)}"
-    else:
-        date_range = "N/A -> N/A"
-        
-    date_range = f"{min(timestamps)} -> {max(timestamps)}"
-    report_time = datetime.now(UTC).isoformat()
-
-    weather_description = {
-        0: "Clear sky",
-        1: "Mainly clear",
-        2: "Partly cloudy",
-        3: "Overcast",
-        45: "Fog",
-        48: "Depositing rime fog",
-        51: "Light drizzle",
-        53: "Moderate drizzle",
-        55: "Dense drizzle",
-        61: "Slight rain",
-        63: "Moderate rain",
-        65: "Heavy rain",
-        80: "Rain showers (slight)",
-        81: "Rain showers (moderate)",
-        82: "Rain showers (violent)",
-        95: "Thunderstorm",
-        96: "Thunderstorm with slight hail",
-        99: "Thunderstorm with heavy hail"
-    }
-
-    #Build HTML
-    html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Weather Report</title>
-<style>
-    body {{ font-family: Arial;}}
-    table {{border-collapse: collapse; width: 100%;}}
-    th, td {{border: 1px solid #ccc; padding: 8px;}}
-    th {{ background-color: #eee;}}
-</style>
-</head>
-<body>
-
-<h1>Weather Report - Report Generated {report_time}</h1>
-
-<h2> Summary</h2>
-<p><strong>Total records:</strong> {total_records}</p>
-<p><strong>Cities tracked:</strong> {",".join(cities)}</p>
-<p><strong>Date range:</strong> {date_range}</p>
-
-<h2>Log Entries</h2>
-<table>
-    <tr>
-        <th>City</th>
-        <th>Timestamp</th>
-        <th>Temperature (°C)</th>
-        <th>Windspeed (km/h)</th>
-        <th>Weathercode Description</th>
-    <tr>
-"""
-    
-    #Add each log entry as a table row 
-    for entry in data:
-        weather = entry.get("weather") or {}
-        #read weather code from inside the "weather" dictionary
-        code = weather.get("weathercode")
-        desc = weather_description.get(code, "N/A")
-
-        html += f"""
-    <tr>
-        <td>{entry['city']}</td>
-        <td>{entry['fetched_at']}</td>
-        <td>{weather.get('temperature', 'N/A')}</td>
-        <td>{weather.get('windspeed', 'N/A')}</td>
-        <td>{desc}</td>
-    </tr>
-"""
-
-    html += """
-</table>
-</body>
-</html>
-"""
-
-    with open(output_path, "w") as f:
-        f.write(html)
 
     # Run tests if executed correctly
 if __name__ == "__main__":

@@ -50,5 +50,57 @@
       "is_day": 0,
       "weathercode": 0
     }
+  },
+  {
+    "city": "Sydney",
+    "fetched_at": "2026-08-12T10:35:12.952433+00:00",
+    "weather": {
+      "time": "2026-08-12T20:30",
+      "interval": 900,
+      "temperature": 12.6,
+      "windspeed": 13.6,
+      "winddirection": 298,
+      "is_day": 0,
+      "weathercode": 0
+    }
+  },
+  {
+    "city": "Melbourne",
+    "fetched_at": "2026-08-12T10:35:14.320916+00:00",
+    "weather": {
+      "time": "2026-08-12T20:30",
+      "interval": 900,
+      "temperature": 11.2,
+      "windspeed": 12.2,
+      "winddirection": 270,
+      "is_day": 0,
+      "weathercode": 1
+    }
+  },
+  {
+    "city": "Brisbane",
+    "fetched_at": "2026-08-12T10:35:15.630125+00:00",
+    "weather": {
+      "time": "2026-08-12T20:30",
+      "interval": 900,
+      "temperature": 15.3,
+      "windspeed": 12.2,
+      "winddirection": 270,
+      "is_day": 0,
+      "weathercode": 3
+    }
+  },
+  {
+    "city": "Perth",
+    "fetched_at": "2026-08-12T10:35:17.151901+00:00",
+    "weather": {
+      "time": "2026-08-12T18:30",
+      "interval": 900,
+      "temperature": 13.0,
+      "windspeed": 5.1,
+      "winddirection": 186,
+      "is_day": 0,
+      "weathercode": 0
+    }
   }
 ]
